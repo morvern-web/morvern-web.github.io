@@ -177,9 +177,10 @@ export default {
     },
 
     live() {
-      return this.liveData.filter((i) =>
-        this.$date(i.date).add(1, 'days') > this.$date() && this.$date(i.announced) < this.$date()
-      );
+      return this.liveData.filter((i) => (!i.hidden &&
+        (this.$date(i.date).add(1, 'day') > this.$date()) &&
+        (!i.announced || (this.$date(i.announced) < this.$date()))
+      ));
     },
 
     album() {

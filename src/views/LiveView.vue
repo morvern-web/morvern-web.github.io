@@ -33,7 +33,7 @@
 
           <MorvLive
             :entries="shows"
-            :reverse="(groupHeader === 'Upcoming')"
+            :reverse="(groupHeader === labelFuture)"
           />
         </div>
       </div>
@@ -48,21 +48,36 @@ export default {
   data() {
     return {
       groupedDates: {},
+      labelFuture: 'Upcoming',
+      labelPast: 'Previous',
     };
   },
 
   mounted() {
     setTimeout(() => {
+      this.groupedDates = {
+        [this.labelFuture]: [],
+        [this.labelPast]: [],
+      };
       const tmp = {};
 
       this.liveData.forEach((i) => {
+        if (i.hidden) {
+          return;
+        }
+
         if (i.announced && this.$date(i.announced) > this.$date()) {
           return;
         }
 
         const date = this.$date(i.date);
-        const group = (date.add(1, 'day') > this.$date())
-          ? 'Upcoming' : 'Previous';
+        const past = date.add(1, 'day') < this.$date();
+
+        if (i.cancelled && past) {
+          return;
+        }
+
+        const group = past ? this.labelPast : this.labelFuture;
         const year = date.format('YYYY');
 
         if (!tmp[group]) {
@@ -74,14 +89,20 @@ export default {
         tmp[group][year].push(i);
       });
 
-      this.groupedDates['Upcoming'] = [tmp['Upcoming']];
-      this.groupedDates['Previous'] = [];
+      this.groupedDates[this.labelFuture] = [tmp[this.labelFuture]];
 
-      const sortArr = Object.keys(tmp['Previous']).sort().reverse();
-      sortArr.forEach((i) => {
-        this.groupedDates['Previous'].push({ [i]: tmp['Previous'][i] });
-      });
-    }, 10);
+      const sortKeys = Object.keys(tmp[this.labelPast] || {});
+      if (!sortKeys.length) {
+        delete this.groupedDates[this.labelPast];
+        return;
+      }
+
+      sortKeys.sort().reverse().forEach((i) => {
+        this.groupedDates[this.labelPast]
+          .push({ [i]: tmp[this.labelPast][i] });
+        });
+      },
+    10);
   },
 };
 </script>

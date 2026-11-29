@@ -40,16 +40,10 @@ export default {
 
   computed: {
     shows() {
-      const entries = this.entries.filter((i) => !i.hidden);
+      const sortDates = Object.values(this.entries)
+        .sort((a, b) => a.date < b.date ? 1 : -1);
 
-      if (!this.reverse) {
-        return entries;
-      }
-
-      let tmp = [];
-      const sortArr = Object.keys(entries).sort().reverse();
-      sortArr.forEach((i) => { tmp.push(entries[i]); });
-      return tmp;
+      return this.reverse ? sortDates.reverse() : sortDates;
     },
   },
 
